@@ -1,0 +1,5 @@
+# Absolute crank angles at 1500 us. Confirm physical position before each session.
+openh_control:
+  ros__parameters:
+    left_initial_angle_deg: 89.0
+    right_initial_angle_deg: 91.0

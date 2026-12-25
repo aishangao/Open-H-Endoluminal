@@ -1,0 +1,146 @@
+{
+  "units": {
+    "length": "mm",
+    "angle": "degree"
+  },
+  "pivot_mm": [
+    0,
+    90,
+    0
+  ],
+  "cover": {
+    "centre_xy_mm": [
+      0,
+      90
+    ],
+    "seat_z_mm": 7,
+    "outline_diameter_mm": 64,
+    "thickness_mm": 6,
+    "opening_centre_xy_mm": [
+      0,
+      90
+    ],
+    "opening_diameter_mm": 47,
+    "original_hole_xy_mm": [
+      [
+        -20.15,
+        69.85
+      ],
+      [
+        20.15,
+        69.85
+      ],
+      [
+        -20.15,
+        110.15
+      ],
+      [
+        20.15,
+        110.15
+      ]
+    ],
+    "original_hole_clearance_diameter_mm": 3.4,
+    "proxy_shell_bore_diameter_mm": 3.1,
+    "proxy_shell_bore_depth_mm": 5.5,
+    "ear_radius_mm": 3.6,
+    "ear_root_x_mm": 17
+  },
+  "servo": {
+    "model": "TowerPro MG996R",
+    "fixed_envelope_mm": [
+      40.7,
+      19.7,
+      42.9
+    ],
+    "horn": "Gator-RC GRC-SA-116",
+    "horn_holes_mm": [
+      20,
+      24
+    ],
+    "horn_ball_z_mm": 2.0,
+    "factory_neutral_deg_assumed": 79.5,
+    "factory_range_deg_assumed": [
+      0,
+      159
+    ]
+  },
+  "mounts": {
+    "L": {
+      "axis_xy_mm": [
+        -48,
+        81
+      ],
+      "yaw_deg": 180,
+      "slide_mm": 0,
+      "slot_length_mm": 10,
+      "slot_width_mm": 3.5,
+      "flange_thickness_mm": 3,
+      "slot_x_mm": -13.5,
+      "slot_y_mm": [
+        -13,
+        13
+      ],
+      "horn_hole_mm": 24.0,
+      "horn_neutral_deg": 100
+    },
+    "R": {
+      "axis_xy_mm": [
+        48,
+        81
+      ],
+      "yaw_deg": 180,
+      "slide_mm": 0,
+      "slot_length_mm": 10,
+      "slot_width_mm": 3.5,
+      "flange_thickness_mm": 3,
+      "slot_x_mm": 13.5,
+      "slot_y_mm": [
+        -13,
+        13
+      ],
+      "horn_hole_mm": 24.0,
+      "horn_neutral_deg": 80
+    }
+  },
+  "sleeve": {
+    "bore_diameter_mm": 6,
+    "collar_diameter_mm": 15,
+    "shaft_start_z_mm": 7.8,
+    "shaft_length_mm": 3,
+    "split_gap_mm": 0.4,
+    "closing_tab_y_mm": 8.5,
+    "closing_tab_floor_z_mm": 5.2,
+    "closing_tab_half_width_mm": 8,
+    "closing_bore_z_mm": 8,
+    "ball_support_radius_mm": 4.8,
+    "ball_lift_from_pad_mm": 4,
+    "ball_centres_mm": {
+      "L": [
+        -14,
+        2,
+        30.5
+      ],
+      "R": [
+        14,
+        2,
+        30.5
+      ]
+    }
+  },
+  "links": {
+    "ball_link": "DU-BRO DUB2321",
+    "rod_thread": "M3",
+    "ball_centres_length_mm": {
+      "L": 49.0,
+      "R": 49.0
+    },
+    "ball_shim_mm": 1.5,
+    "proxy_socket_offset_mm": 18,
+    "proxy_ball_swing_limit_deg": 25
+  },
+  "motion": {
+    "prototype_cone_deg": 20.0,
+    "neutral_projected_angle_deg": 90,
+    "neutral_angle_tolerance_deg": 10
+  }
+}
