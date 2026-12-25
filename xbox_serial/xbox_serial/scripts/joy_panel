@@ -1,0 +1,122 @@
+#!/usr/bin/env python3
+"""Show live Joy messages in the terminal that started the launch file."""
+
+import os
+import sys
+import time
+
+import rclpy
+from rclpy.executors import ExternalShutdownException
+from rclpy.node import Node
+from rclpy.qos import qos_profile_sensor_data
+from sensor_msgs.msg import Joy
+from std_msgs.msg import UInt8MultiArray
+
+
+BUTTON_NAMES = ('A', 'B', 'X', 'Y', 'Back', 'Guide', 'Start', 'LS', 'RS', 'LB',
+                'RB', 'D-pad Up', 'D-pad Down', 'D-pad Left', 'D-pad Right')
+AXIS_NAMES = ('LX', 'LY', 'RX', 'RY', 'LT', 'RT')
+
+
+class JoyPanel(Node):
+    def __init__(self, stream):
+        super().__init__('joy_panel')
+        self.stream = stream
+        self.layout = self.declare_parameter('layout', 'standard').value
+        self.latest = None
+        self.received_at = 0.0
+        self.last_tx = None
+        self.tx_at = 0.0
+        self.tx_count = 0
+        self.previous = ''
+        self.lines = 0
+        self.subscription = self.create_subscription(
+            Joy, 'joy', self.receive, qos_profile_sensor_data
+        )
+        self.tx_subscription = self.create_subscription(
+            UInt8MultiArray, 'xbox_serial/tx', self.receive_tx, qos_profile_sensor_data
+        )
+        self.timer = self.create_timer(0.10, self.render)
+
+    def receive(self, message):
+        self.latest = message
+        self.received_at = time.monotonic()
+
+    def receive_tx(self, message):
+        self.last_tx = bytes(message.data)
+        self.tx_at = time.monotonic()
+        self.tx_count += 1
+
+    def render(self):
+        status = 'Waiting for /joy'
+        axes = 'Axes: --'
+        buttons = 'Buttons held: --'
+        pressed = []
+        joy_live = False
+        if self.latest is not None:
+            joy_live = time.monotonic() - self.received_at < 0.5
+            status = 'Live' if joy_live else 'No recent /joy data'
+            labels = AXIS_NAMES if self.layout == 'standard' else ()
+            axes = 'Axes: ' + '  '.join(
+                f'{labels[i] if i < len(labels) else i} {value:+.2f}'
+                for i, value in enumerate(self.latest.axes)
+            )
+            labels = BUTTON_NAMES if self.layout == 'standard' else ()
+            pressed = [
+                f'{labels[i]} [{i}]' if i < len(labels) else str(i)
+                for i, value in enumerate(self.latest.buttons) if value
+            ]
+            buttons = 'Buttons held: ' + (', '.join(pressed) or 'none')
+
+        tx = 'TX: waiting for a successful write'
+        tx_live = False
+        if self.last_tx is not None:
+            frame = self.last_tx.hex(' ').upper()
+            tx_live = time.monotonic() - self.tx_at < 0.5
+            if self.stream.isatty():
+                tx = f'TX #{self.tx_count}: {frame}'
+            else:
+                tx = f'TX: {frame}'
+            if not tx_live:
+                tx += ' (no recent writes)'
+        lines = [f'Xbox / Joy   {status}', axes, buttons, tx]
+        text = '\n'.join(lines)
+        if text == self.previous:
+            return
+        self.previous = text
+        if self.stream.isatty():
+            columns = os.get_terminal_size(self.stream.fileno()).columns
+            if self.lines:
+                self.stream.write(f'\033[{self.lines}F')
+            colors = (32 if joy_live else 33, 36, 35 if pressed else 37,
+                      32 if tx_live else 33)
+            self.stream.write(''.join(
+                f'\r\033[2K\033[{color}m{line[:max(1, columns - 1)]}\033[0m\n'
+                for color, line in zip(colors, lines)
+            ))
+            self.lines = len(lines)
+        else:
+            self.stream.write(text + '\n')
+        self.stream.flush()
+
+
+def main():
+    try:
+        stream = open('/dev/tty', 'w', encoding='utf-8')
+    except OSError:
+        stream = sys.stdout
+    rclpy.init()
+    node = JoyPanel(stream)
+    try:
+        rclpy.spin(node)
+    except (KeyboardInterrupt, ExternalShutdownException):
+        pass
+    finally:
+        node.destroy_node()
+        rclpy.try_shutdown()
+        if stream is not sys.stdout:
+            stream.close()
+
+
+if __name__ == '__main__':
+    main()
